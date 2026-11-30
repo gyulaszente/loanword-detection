@@ -32,153 +32,6 @@ Everything is plain Python (pandas, scikit-learn) organized as importable helper
 (`helpers/`, ~12,000 lines) plus three notebooks that run extraction, morphology audit and
 classification end to end via `run_pipeline.py`.
 
-## Results
-
-**Binary loanword detection** (11,241 lemmas, stratified 5-fold CV):
-
-| Feature set              | Accuracy | Macro F1 |
-|--------------------------|---------:|---------:|
-| Majority baseline        |    0.556 |    0.358 |
-| Phoneme n-grams          |    0.828 |    0.827 |
-| + vowel patterns         |    0.830 |    0.829 |
-| + articulatory features  |    0.831 |    0.830 |
-| + part of speech         |    0.849 |    0.847 |
-| + semantic fields (full) |**0.854** |**0.852** |
-
-**Multinomial donor-family classification** (9 classes, 11,241 lemmas, 5-fold CV):
-
-| Feature set              | Accuracy | Macro F1 |
-|--------------------------|---------:|---------:|
-| Majority baseline        |    0.444 |    0.068 |
-| Phoneme n-grams          |    0.577 |    0.380 |
-| Full feature set         |**0.604** |**0.404** |
-
-The phonological signal alone carries most of the binary decision, since loanwords tend to sound
-different. By contrast, donor-family attribution is much harder and benefits more from POS and
-semantic features.
-
-All figures on this page come from a run of `python run_pipeline.py` on 30 November 2026, in an
-empty clone of this repository and a new Python 3.10 environment built from `requirements.txt`,
-using nothing but the 42 PDFs downloaded from ÚESzWeb. The extraction produced 9,860 dictionary
-articles and the three notebooks completed in about eight minutes. The thesis reported 0.851 and
-0.399 on a dataset of 11,211 lemmas, because the etymology parser was developed further after the
-thesis experiments were run and now recovers a slightly different set of entries.
-
-Aggregate statistics from the extracted database:
-
-| | |
-|---|---|
-| ![Loanword origins by attestation period](docs/figures/origin_by_period.jpeg) | ![Verb endings by origin](docs/figures/verb_endings_by_origin.jpeg) |
-
-### Why these donor groups and periods
-
-The period boundaries are historical rather than linguistic. They mark events
-that changed the political and social environment in which borrowing happened.
-
-**Up to 1300** covers the earliest written period and roughly corresponds to
-the age of the Árpád dynasty, which ended with the death of Andrew III in 1301.
-**1526** is the Battle of Mohács and the end of the medieval Kingdom of Hungary
-as a unified independent state. **1700** reflects the end of Ottoman rule over
-most of historical Hungary after the Treaty of Karlowitz in 1699, and the
-beginning of stronger Habsburg consolidation. **1867** is the Austro-Hungarian
-Compromise, which created the Dual Monarchy.
-
-The donor groups follow the same history. Indo-Iranian and Turkic contact
-predates the Hungarian settlement of the Carpathian Basin around 895 to 900.
-Slavic influence grows after the settlement, especially in vocabulary connected
-with agriculture and settled life. Latin is a special case, since it was the
-written language of church, law and administration and remained official in
-Hungary until 1844. German enters first through settlement, towns, trade and
-mining, then dominates again under Habsburg administration between 1700 and
-1867. Romance influence is tied to Italian and Latin cultural contact, and
-English borrowing is largely a twentieth-century layer.
-
-This matters for classification because older borrowings are usually more
-integrated. Early Turkic, Slavic and Indo-Iranian loans often behave like
-inherited vocabulary, which is exactly what the recall figures below show.
-
-One caveat applies throughout. The periods refer to the year of **first
-attestation in ÚESz**, not necessarily to the year a word actually entered
-Hungarian.
-
-### Where the classifier struggles
-
-The full model was broken down by part of speech, donor family and first
-attestation period. Values are means across the five folds, with standard
-deviations after the plus-minus sign, and n is the average number of true
-target-class items per fold.
-
-**By part of speech** (+art, the strongest configuration without explicit POS features):
-
-| POS | Non-loan F1 | Loan F1 |
-|---|---|---|
-| verb | 0.93 ±0.01 (n=458) | 0.76 ±0.04 (n=120) |
-| noun | 0.66 ±0.03 (n=345) | 0.86 ±0.02 (n=974) |
-| adj_adv | 0.83 ±0.02 (n=132) | 0.82 ±0.02 (n=116) |
-
-Nouns dominate the loanword class and verbs the non-loan class, so the
-classifier is strongest exactly where phonology and class distribution agree.
-
-**Loanword recall by donor family** (full model):
-
-| Donor family | Recall |
-|---|---|
-| international | 0.96 ±0.01 (n=214) |
-| Latin | 0.95 ±0.01 (n=289) |
-| English | 0.89 ±0.07 (n=28) |
-| wanderword | 0.88 ±0.05 (n=49) |
-| German | 0.86 ±0.02 (n=283) |
-| Romance | 0.84 ±0.02 (n=90) |
-| Slavic | 0.79 ±0.04 (n=191) |
-| Indo-Iranian | 0.60 ±0.00 (n=12) |
-| Turkic | 0.56 ±0.04 (n=81) |
-
-Turkic and Slavic loans are the hardest to recover. They entered Hungarian
-early and adapted to its phonology, which leaves little for an IPA-based
-classifier to detect.
-
-Age alone does not explain the pattern, though. Wanderwords are early too, yet
-reach 0.88. Several of them are cultural or material terms that travelled
-through a number of European languages, such as *topáz* (1208), *kristály*
-(1416) and *rubin* (1478). Words like these may have circulated in literate,
-commercial or otherwise multilingual settings, which could have preserved more
-of their donor-language shape. That is an interpretation rather than something
-the data here can demonstrate.
-
-**By first attestation period** (full model):
-
-| Period | Non-loan F1 | Loan F1 |
-|---|---|---|
-| up to 1300 | 0.79 ±0.02 (n=145) | 0.73 ±0.01 (n=123) |
-| 1301-1526 | 0.85 ±0.02 (n=263) | 0.80 ±0.02 (n=207) |
-| 1527-1700 | 0.86 ±0.01 (n=240) | 0.89 ±0.01 (n=314) |
-| 1701-1867 | 0.85 ±0.01 (n=327) | 0.90 ±0.01 (n=468) |
-| 1868 and after | 0.65 ±0.03 (n=22) | 0.93 ±0.01 (n=124) |
-
-Loanword detection improves steadily over time. The non-loan score drops
-sharply after 1868, but that group has only 22 items per fold, and several of
-them are modern coinages with loan-like shapes.
-
-**Which donor families get confused** (row-normalised, full multinomial model,
-diagonal is recall in percent):
-
-| True class | Recall | Most common confusion |
-|---|---|---|
-| non-loan | 76.4 | Turkic 5.9, Slavic 5.8 |
-| Latin | 63.7 | international/wanderword 14.1 |
-| German | 51.7 | international/wanderword 11.8 |
-| Slavic | 49.4 | non-loan 13.4 |
-| international/wanderword | 43.7 | Latin 16.9 |
-| Turkic | 35.9 | non-loan 25.2 |
-| English | 26.8 | German 25.4, international 21.1 |
-| Romance | 20.4 | international 19.1, German 16.4 |
-| Other loan | 10.9 | non-loan 27.9, Slavic 15.5 |
-
-The confusions are linguistically sensible rather than random. English is
-pulled toward German and the international class, Turkic toward non-loan
-because those borrowings are old and fully integrated, and Latin toward the
-international group it historically fed.
-
 ## A note on data availability
 
 The source dictionary (ÚESz) is copyrighted. **This public repository therefore contains the
@@ -338,7 +191,7 @@ If the enriched CSV already exists, the extraction pipeline can be skipped and
 `classification/03_log_reg_classification.ipynb` run on its own. It covers the binary experiments,
 the multinomial experiments, the feature ablations, the error analyses and the surface-form tests.
 
-The figures reported above come from a fresh extraction, so running the pipeline yourself should
+The figures under Results come from a fresh extraction, so running the pipeline yourself should
 reproduce them. They differ slightly from the numbers printed in the thesis, because the etymology
 parser was developed further afterwards. Those differences are concentrated in the parser-derived
 fields for derivational base and formation type, while IPA transcriptions, attestation years,
@@ -419,6 +272,135 @@ python -m wn download odenet:1.3 omw-en31:1.4
 
 The emMorph analyzer is documented at <https://e-magyar.hu/en/textmodules/emmorph>, and its source
 repository is at <https://github.com/nytud/emMorph>.
+
+## Results
+
+Everything below comes from one run of `python run_pipeline.py` on 30 November 2026, in an empty
+clone of this repository and a new Python 3.10 environment built from `requirements.txt`, using
+nothing but the 42 PDFs downloaded from ÚESzWeb. The extraction produced 9,860 dictionary articles
+and the three notebooks completed in about eight minutes.
+
+**Binary loanword detection** (11,241 lemmas, stratified 5-fold CV):
+
+| Feature set              | Accuracy | Macro F1 |
+|--------------------------|---------:|---------:|
+| Majority baseline        |    0.556 |    0.358 |
+| Phoneme n-grams          |    0.828 |    0.827 |
+| + vowel patterns         |    0.830 |    0.829 |
+| + articulatory features  |    0.831 |    0.830 |
+| + part of speech         |    0.849 |    0.847 |
+| + semantic fields (full) |**0.854** |**0.852** |
+
+**Multinomial donor-family classification** (9 classes, 11,241 lemmas, 5-fold CV):
+
+| Feature set              | Accuracy | Macro F1 |
+|--------------------------|---------:|---------:|
+| Majority baseline        |    0.444 |    0.068 |
+| Phoneme n-grams          |    0.577 |    0.380 |
+| Full feature set         |**0.604** |**0.404** |
+
+The phonological signal alone carries most of the binary decision, since loanwords tend to sound
+different. By contrast, donor-family attribution is much harder and benefits more from POS and
+semantic features.
+
+The thesis reported 0.851 and 0.399 on a dataset of 11,211 lemmas. The etymology parser was
+developed further after the thesis experiments were run and now recovers a slightly different set
+of entries, so the numbers here are close but not identical.
+
+Loanword origins by period of first attestation:
+
+![Loanword origins by attestation period](docs/figures/origin_by_period.jpeg)
+
+### Why these donor groups and periods
+
+The class labels are not arbitrary. The period boundaries are historical rather than linguistic,
+marking events that changed the environment in which borrowing happened, the end of the Árpád
+dynasty in 1301, Mohács in 1526, the end of Ottoman rule in 1699 and the Austro-Hungarian
+Compromise of 1867. The donor groups follow the same history, from Indo-Iranian and Turkic contact
+before the settlement of the Carpathian Basin to English borrowing as a twentieth-century layer.
+
+This matters for classification, because older borrowings are usually more integrated. Early
+Turkic, Slavic and Indo-Iranian loans often behave like inherited vocabulary, which is exactly what
+the recall figures below show. One caveat applies throughout. The periods refer to the year of
+**first attestation in ÚESz**, not necessarily to the year a word actually entered Hungarian.
+
+### Where the classifier struggles
+
+The full model was broken down by part of speech, donor family and first
+attestation period. Values are means across the five folds, with standard
+deviations after the plus-minus sign, and n is the average number of true
+target-class items per fold.
+
+**By part of speech** (+art, the strongest configuration without explicit POS features):
+
+| POS | Non-loan F1 | Loan F1 |
+|---|---|---|
+| verb | 0.93 ±0.01 (n=458) | 0.76 ±0.04 (n=120) |
+| noun | 0.66 ±0.03 (n=345) | 0.86 ±0.02 (n=974) |
+| adj_adv | 0.83 ±0.02 (n=132) | 0.82 ±0.02 (n=116) |
+
+Nouns dominate the loanword class and verbs the non-loan class, so the
+classifier is strongest exactly where phonology and class distribution agree.
+
+**Loanword recall by donor family** (full model):
+
+| Donor family | Recall |
+|---|---|
+| international | 0.96 ±0.01 (n=214) |
+| Latin | 0.95 ±0.01 (n=289) |
+| English | 0.89 ±0.07 (n=28) |
+| wanderword | 0.88 ±0.05 (n=49) |
+| German | 0.86 ±0.02 (n=283) |
+| Romance | 0.84 ±0.02 (n=90) |
+| Slavic | 0.79 ±0.04 (n=191) |
+| Indo-Iranian | 0.60 ±0.00 (n=12) |
+| Turkic | 0.56 ±0.04 (n=81) |
+
+Turkic and Slavic loans are the hardest to recover. They entered Hungarian
+early and adapted to its phonology, which leaves little for an IPA-based
+classifier to detect.
+
+Age alone does not explain the pattern, though. Wanderwords are early too, yet
+reach 0.88. Several of them are cultural or material terms that travelled
+through a number of European languages, such as *topáz* (1208), *kristály*
+(1416) and *rubin* (1478). Words like these may have circulated in literate,
+commercial or otherwise multilingual settings, which could have preserved more
+of their donor-language shape. That is an interpretation rather than something
+the data here can demonstrate.
+
+**By first attestation period** (full model):
+
+| Period | Non-loan F1 | Loan F1 |
+|---|---|---|
+| up to 1300 | 0.79 ±0.02 (n=145) | 0.73 ±0.01 (n=123) |
+| 1301-1526 | 0.85 ±0.02 (n=263) | 0.80 ±0.02 (n=207) |
+| 1527-1700 | 0.86 ±0.01 (n=240) | 0.89 ±0.01 (n=314) |
+| 1701-1867 | 0.85 ±0.01 (n=327) | 0.90 ±0.01 (n=468) |
+| 1868 and after | 0.65 ±0.03 (n=22) | 0.93 ±0.01 (n=124) |
+
+Loanword detection improves steadily over time. The non-loan score drops
+sharply after 1868, but that group has only 22 items per fold, and several of
+them are modern coinages with loan-like shapes.
+
+**Which donor families get confused** (row-normalised, full multinomial model,
+diagonal is recall in percent):
+
+| True class | Recall | Most common confusion |
+|---|---|---|
+| non-loan | 76.4 | Turkic 5.9, Slavic 5.8 |
+| Latin | 63.7 | international/wanderword 14.1 |
+| German | 51.7 | international/wanderword 11.8 |
+| Slavic | 49.4 | non-loan 13.4 |
+| international/wanderword | 43.7 | Latin 16.9 |
+| Turkic | 35.9 | non-loan 25.2 |
+| English | 26.8 | German 25.4, international 21.1 |
+| Romance | 20.4 | international 19.1, German 16.4 |
+| Other loan | 10.9 | non-loan 27.9, Slavic 15.5 |
+
+The confusions are linguistically sensible rather than random. English is
+pulled toward German and the international class, Turkic toward non-loan
+because those borrowings are old and fully integrated, and Latin toward the
+international group it historically fed.
 
 ## License
 
