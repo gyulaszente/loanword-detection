@@ -189,10 +189,18 @@ The ÚESz PDFs are freely downloadable from **ÚESzWeb**
 (<https://uesz.nytud.hu/downloads.html>). The page is in Hungarian and has
 two columns, and you need every file from both.
 
+![The ÚESzWeb downloads page, with the Szótár column on the left and Segédletek on the right](docs/figures/ueszweb_downloads.png)
+
 Under **Szótár** you will find the 32 per-letter volumes, from *ÚESz - A, Á*
 through *ÚESz - Zs*. Under **Segédletek** you will find the nine front-matter
 files, starting with *Előszó* and ending with *Bibliográfia*. Click the
-**PDF Letöltése** button on every row in both columns.
+**PDF Letöltése** button on every row in both columns. *Letöltések* means
+downloads and *PDF Letöltése* means download PDF, so the grey button on the
+right of each row is the one to click.
+
+Screenshot of <https://uesz.nytud.hu/downloads.html>, reproduced here only to
+show where the download buttons are. The dictionary and the site belong to the
+Hungarian Research Centre for Linguistics.
 
 Place all 41 files, **with their original filenames unchanged**, into the
 folder below. Create it if it does not exist.
