@@ -34,28 +34,35 @@ classification end to end via `run_pipeline.py`.
 
 ## Results
 
-**Binary loanword detection** (11,211 lemmas, stratified 5-fold CV):
+**Binary loanword detection** (11,241 lemmas, stratified 5-fold CV):
 
 | Feature set              | Accuracy | Macro F1 |
 |--------------------------|---------:|---------:|
-| Majority baseline        |    0.558 |    0.358 |
+| Majority baseline        |    0.556 |    0.358 |
 | Phoneme n-grams          |    0.828 |    0.827 |
-| + vowel patterns         |    0.832 |    0.830 |
-| + articulatory features  |    0.833 |    0.831 |
-| + part of speech         |    0.851 |    0.849 |
-| + semantic fields (full) |**0.853** |**0.851** |
+| + vowel patterns         |    0.830 |    0.829 |
+| + articulatory features  |    0.831 |    0.830 |
+| + part of speech         |    0.849 |    0.847 |
+| + semantic fields (full) |**0.854** |**0.852** |
 
-**Multinomial donor-family classification** (9 classes, 11,211 lemmas, 5-fold CV):
+**Multinomial donor-family classification** (9 classes, 11,241 lemmas, 5-fold CV):
 
 | Feature set              | Accuracy | Macro F1 |
 |--------------------------|---------:|---------:|
-| Majority baseline        |    0.442 |    0.068 |
-| Phoneme n-grams          |    0.580 |    0.380 |
-| Full feature set         |**0.603** |**0.399** |
+| Majority baseline        |    0.444 |    0.068 |
+| Phoneme n-grams          |    0.577 |    0.380 |
+| Full feature set         |**0.604** |**0.404** |
 
 The phonological signal alone carries most of the binary decision, since loanwords tend to sound
 different. By contrast, donor-family attribution is much harder and benefits more from POS and
 semantic features.
+
+All figures on this page come from a run of `python run_pipeline.py` on 30 November 2026, in an
+empty clone of this repository and a new Python 3.10 environment built from `requirements.txt`,
+using nothing but the 42 PDFs downloaded from ÚESzWeb. The extraction produced 9,860 dictionary
+articles and the three notebooks completed in about eight minutes. The thesis reported 0.851 and
+0.399 on a dataset of 11,211 lemmas, because the etymology parser was developed further after the
+thesis experiments were run and now recovers a slightly different set of entries.
 
 Aggregate statistics from the extracted database:
 
@@ -105,9 +112,9 @@ target-class items per fold.
 
 | POS | Non-loan F1 | Loan F1 |
 |---|---|---|
-| verb | 0.94 ±0.00 (n=455) | 0.77 ±0.01 (n=120) |
-| noun | 0.64 ±0.02 (n=297) | 0.86 ±0.01 (n=913) |
-| adj_adv | 0.82 ±0.04 (n=118) | 0.82 ±0.03 (n=113) |
+| verb | 0.93 ±0.01 (n=458) | 0.76 ±0.04 (n=120) |
+| noun | 0.66 ±0.03 (n=345) | 0.86 ±0.02 (n=974) |
+| adj_adv | 0.83 ±0.02 (n=132) | 0.82 ±0.02 (n=116) |
 
 Nouns dominate the loanword class and verbs the non-loan class, so the
 classifier is strongest exactly where phonology and class distribution agree.
@@ -116,22 +123,22 @@ classifier is strongest exactly where phonology and class distribution agree.
 
 | Donor family | Recall |
 |---|---|
-| international | 0.96 ±0.02 (n=214) |
+| international | 0.96 ±0.01 (n=214) |
 | Latin | 0.95 ±0.01 (n=289) |
-| wanderword | 0.90 ±0.04 (n=49) |
-| English | 0.88 ±0.06 (n=28) |
-| German | 0.86 ±0.02 (n=284) |
-| Romance | 0.85 ±0.03 (n=90) |
-| Slavic | 0.79 ±0.03 (n=191) |
-| Turkic | 0.56 ±0.07 (n=81) |
-| Indo-Iranian | 0.54 ±0.13 (n=10) |
+| English | 0.89 ±0.07 (n=28) |
+| wanderword | 0.88 ±0.05 (n=49) |
+| German | 0.86 ±0.02 (n=283) |
+| Romance | 0.84 ±0.02 (n=90) |
+| Slavic | 0.79 ±0.04 (n=191) |
+| Indo-Iranian | 0.60 ±0.00 (n=12) |
+| Turkic | 0.56 ±0.04 (n=81) |
 
 Turkic and Slavic loans are the hardest to recover. They entered Hungarian
 early and adapted to its phonology, which leaves little for an IPA-based
 classifier to detect.
 
 Age alone does not explain the pattern, though. Wanderwords are early too, yet
-reach 0.90. Several of them are cultural or material terms that travelled
+reach 0.88. Several of them are cultural or material terms that travelled
 through a number of European languages, such as *topáz* (1208), *kristály*
 (1416) and *rubin* (1478). Words like these may have circulated in literate,
 commercial or otherwise multilingual settings, which could have preserved more
@@ -142,11 +149,11 @@ the data here can demonstrate.
 
 | Period | Non-loan F1 | Loan F1 |
 |---|---|---|
-| up to 1300 | 0.78 ±0.03 (n=145) | 0.72 ±0.03 (n=125) |
-| 1301-1526 | 0.85 ±0.00 (n=262) | 0.80 ±0.02 (n=210) |
-| 1527-1700 | 0.86 ±0.02 (n=237) | 0.89 ±0.01 (n=313) |
-| 1701-1867 | 0.85 ±0.02 (n=325) | 0.90 ±0.01 (n=466) |
-| 1868 and after | 0.63 ±0.09 (n=22) | 0.93 ±0.00 (n=123) |
+| up to 1300 | 0.79 ±0.02 (n=145) | 0.73 ±0.01 (n=123) |
+| 1301-1526 | 0.85 ±0.02 (n=263) | 0.80 ±0.02 (n=207) |
+| 1527-1700 | 0.86 ±0.01 (n=240) | 0.89 ±0.01 (n=314) |
+| 1701-1867 | 0.85 ±0.01 (n=327) | 0.90 ±0.01 (n=468) |
+| 1868 and after | 0.65 ±0.03 (n=22) | 0.93 ±0.01 (n=124) |
 
 Loanword detection improves steadily over time. The non-loan score drops
 sharply after 1868, but that group has only 22 items per fold, and several of
@@ -157,15 +164,15 @@ diagonal is recall in percent):
 
 | True class | Recall | Most common confusion |
 |---|---|---|
-| non-loan | 76.5 | Slavic 5.5, Turkic 5.9 |
-| Latin | 63.9 | international/wanderword 14.3 |
-| German | 52.3 | international/wanderword 12.1 |
-| Slavic | 50.0 | non-loan 12.7 |
-| international/wanderword | 43.8 | Latin 17.7 |
-| Turkic | 31.9 | non-loan 28.0 |
-| English | 24.6 | German 26.8, international 21.8 |
-| Romance | 18.6 | international 20.4, German 17.5 |
-| Other loan | 8.5 | non-loan 28.7, Slavic 21.7 |
+| non-loan | 76.4 | Turkic 5.9, Slavic 5.8 |
+| Latin | 63.7 | international/wanderword 14.1 |
+| German | 51.7 | international/wanderword 11.8 |
+| Slavic | 49.4 | non-loan 13.4 |
+| international/wanderword | 43.7 | Latin 16.9 |
+| Turkic | 35.9 | non-loan 25.2 |
+| English | 26.8 | German 25.4, international 21.1 |
+| Romance | 20.4 | international 19.1, German 16.4 |
+| Other loan | 10.9 | non-loan 27.9, Slavic 15.5 |
 
 The confusions are linguistically sensible rather than random. English is
 pulled toward German and the international class, Turkic toward non-loan
@@ -331,10 +338,11 @@ If the enriched CSV already exists, the extraction pipeline can be skipped and
 `classification/03_log_reg_classification.ipynb` run on its own. It covers the binary experiments,
 the multinomial experiments, the feature ablations, the error analyses and the surface-form tests.
 
-Note that the etymology parser was developed further after the thesis experiments were run, so a
-fresh extraction will not reproduce the reported numbers exactly. The differences are concentrated
-in the parser-derived fields for derivational base and formation type, while IPA transcriptions,
-attestation years, definitions and semantic labels are unaffected.
+The figures reported above come from a fresh extraction, so running the pipeline yourself should
+reproduce them. They differ slightly from the numbers printed in the thesis, because the etymology
+parser was developed further afterwards. Those differences are concentrated in the parser-derived
+fields for derivational base and formation type, while IPA transcriptions, attestation years,
+definitions and semantic labels are unaffected.
 
 ## External dependencies
 
