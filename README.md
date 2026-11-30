@@ -191,7 +191,7 @@ two columns, and you need every file from both.
 
 ![The ÚESzWeb downloads page, with the Szótár column on the left and Segédletek on the right](docs/figures/ueszweb_downloads.png)
 
-Under **Szótár** you will find the 32 per-letter volumes, from *ÚESz - A, Á*
+Under **Szótár** you will find the 33 per-letter volumes, from *ÚESz - A, Á*
 through *ÚESz - Zs*. Under **Segédletek** you will find the nine front-matter
 files, starting with *Előszó* and ending with *Bibliográfia*. Click the
 **PDF Letöltése** button on every row in both columns. *Letöltések* means
@@ -202,7 +202,7 @@ Screenshot of <https://uesz.nytud.hu/downloads.html>, reproduced here only to
 show where the download buttons are. The dictionary and the site belong to the
 Hungarian Research Centre for Linguistics.
 
-Place all 41 files, **with their original filenames unchanged**, into the
+Place all 42 files, **with their original filenames unchanged**, into the
 folder below. Create it if it does not exist.
 
 ```
@@ -217,7 +217,7 @@ uesz_extract/uesz_pdf/
 ├── 1_uesz_eloszo.pdf          9 front-matter PDFs
 ├── ...                        (preface, guide, abbreviations, symbols, …)
 ├── 9_uesz_bibliografia.pdf
-├── uesz-A.pdf                 32 per-letter volumes
+├── uesz-A.pdf                 33 per-letter volumes
 ├── uesz-B.pdf
 ├── ...
 └── uesz-ZS.pdf
@@ -306,7 +306,7 @@ as shown under External dependencies below.
 
 ### 3. Add the dictionary PDFs and the transducer
 
-Place the 41 ÚESz PDFs in `uesz_extract/uesz_pdf/` and the compiled emMorph transducer at
+Place the 42 ÚESz PDFs in `uesz_extract/uesz_pdf/` and the compiled emMorph transducer at
 `input_files/hu.hfstol`. Neither is distributed with this repository.
 
 ### 4. Run the pipeline
